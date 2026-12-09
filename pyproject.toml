@@ -1,0 +1,22 @@
+[project]
+name = "graz-public-transport-accessibility"
+version = "0.1.0"
+description = "Reproduction of network-based public transport accessibility using PtAC in Graz, Austria."
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+
+dependencies = [
+    "ptac==0.1.2a0",
+    "osmnx==1.9.4",
+    "geopandas==0.14.4",
+    "rasterio==1.3.11",
+    "numpy==1.26.4",
+    "pandas==2.2.3",
+    "matplotlib==3.8.4",
+    "networkx==3.3",
+    "shapely==2.0.7",
+    "scipy==1.13.1",
+    "pyproj==3.7.1",
+    "notebook",
+    "ipykernel"
+]

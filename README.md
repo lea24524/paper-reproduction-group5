@@ -1,55 +1,142 @@
-# Project Setup
+# Public Transport Accessibility in Graz
 
-## Prerequisites
+## Project Abstract
 
-- Miniconda or Anaconda
-- Visual Studio Code
-- Python and Jupyter extensions for Visual Studio Code
+This project reproduces a network-based methodology for assessing public transport accessibility using the Python package PtAC and applies it to the city of Graz, Austria.
 
-Open the project folder in VS Code and make sure your terminal is located in the project root.
+The analysis combines population distribution data, public transport stop locations, administrative boundaries and an OpenStreetMap street network to calculate SDG indicator 11.2.1.
 
-## Starting VS Code (Windows)
+Accessibility is assessed using network-based walking distances of 500 metres for low-capacity public transport and 1,000 metres for high-capacity public transport.
 
-To ensure that all Conda environment variables and GIS libraries are loaded correctly, open VS Code from an activated Miniconda Prompt:
+The objective is to evaluate the proportion of the population with convenient access to public transport and to demonstrate the transferability of the original methodology to a different urban study area.
 
-```bash
+## 1 Hardware and Environment Requirements
+
+### Hardware Requirements
+
+The following hardware specifications are recommended:
+
+- Processor: Multi-core CPU with at least four logical cores
+- RAM: 16 GB recommended
+- Storage: Sufficient free disk space for input datasets, street network data and generated outputs
+- Internet connection: Required for the initial environment installation and OpenStreetMap network download
+
+###  Software Environment
+
+The workflow was developed and tested on Windows using Python 3.10 and a Conda environment.
+
+The main Python packages are:
+
+| Package | Version |
+|---|---|
+| Python | 3.10.22 |
+| PtAC | 0.1.2a0 |
+| OSMnx | 1.9.4 |
+| GeoPandas | 0.14.4 |
+| Rasterio | 1.3.11 |
+| NumPy | 1.26.4 |
+| Pandas | 2.2.3 |
+| Shapely | 2.0.7 |
+| NetworkX | 3.3 |
+| Matplotlib | 3.8.4 |
+
+All required Python dependencies are specified in the provided `environment.yml` file.
+
+**Compatibility note:** OSMnx 1.9.4 is used to ensure compatibility with the PtAC implementation. Newer OSMnx versions may not be compatible with the existing workflow.
+
+### Dependency Management
+
+Two dependency management files are provided to support reproducibility:
+
+- **`environment.yml`:** Defines the Conda environment, including the Python version, required Python packages and underlying software dependencies. This is the recommended method for setting up the project environment.
+- **`pyproject.toml`:** Defines project metadata, Python version requirements and Python package dependencies according to standard Python packaging conventions.
+
+Conda is used as the primary environment manager because spatial analysis libraries depend on underlying compiled libraries such as GDAL, PROJ and GEOS.
+
+To reproduce the analysis, install the environment using:
+
+```cmd
+conda env create -f environment.yml
+```
+
+The `pyproject.toml` file provides an additional standardised specification of the Python dependencies. A separate installation using this file is not required when following the Conda setup instructions.
+
+Both dependency management files should be kept consistent when package versions or dependencies are modified.
+
+## 2. Create the Python Environment
+
+Open the Miniconda Prompt and navigate to the project root directory:
+
+```cmd
+cd /d "PATH_TO_PROJECT_FOLDER"
+```
+
+Create the Conda environment using the provided configuration file:
+
+```cmd
+conda env create -f environment.yml
+```
+
+This step only needs to be performed once.
+
+## 3. Start Visual Studio Code (Windows)
+
+Close all existing VS Code windows before executing the following commands in the Miniconda Prompt:
+
+```cmd
 conda activate gis2_ptac
 cd /d "PATH_TO_PROJECT_FOLDER"
 code .
 ```
 
-Replace `PATH_TO_PROJECT_FOLDER` with the location of your project folder.
+**Important:** Starting VS Code from the activated Conda environment ensures that the required environment variables and GIS libraries are loaded correctly.
 
-Make sure all existing VS Code windows are closed before executing these commands.
+Replace `PATH_TO_PROJECT_FOLDER` with the location of your local project directory.
 
-Select the `gis2_ptac` kernel when opening a Jupyter notebook.
+## 4. Run the Jupyter Notebooks
 
-## Step 1: Create the Python environment
+### 4.1 Graz Accessibility Analysis
 
-All required Python packages and their versions are specified in the `environment.yml` file.
+1. Open `scripts/Graz_accessibility.ipynb`.
+2. Click on **Select Kernel** in the upper-right corner.
+3. Select the `gis2_ptac` Python environment.
+4. Execute all notebook cells in sequential order.
 
-To create the Conda environment, run:
+### 4.2 PtAC Calculations
 
-```bash
-conda env create -f environment.yml
-```
+Once `Graz_accessibility.ipynb` has been successfully executed, proceed with the second notebook:
 
-This command only needs to be executed once.
+1. Open `scripts/ptac_calculation.ipynb`.
+2. Select the same `gis2_ptac` Python environment as the kernel.
+3. Execute all notebook cells in sequential order.
 
-## Step 2: Activate the environment
+**Important:** The notebooks must be executed in the specified order to ensure that the required outputs from the Graz accessibility analysis are available for the subsequent PtAC calculations.
 
-```bash
-conda activate gis2_ptac
-```
+## 5. Accessibility Methodology
 
-The environment must be activated when starting a new terminal session.
+Public transport accessibility is calculated using network-based walking distances.
 
-## Step 3: Register the Jupyter kernel
+| Transport category | Maximum walking distance |
+|---|---:|
+| Low-capacity public transport | 500 m |
+| High-capacity public transport | 1,000 m |
 
-```bash
-python -m ipykernel install --user --name gis2_ptac --display-name "Python (GIS2 PtAC)"
-```
+The proportion of the population with access to public transport is calculated using PtAC.
 
-## Step 4: Select the Jupyter kernel
+## 6. Output Files
 
-Open the Jupyter notebook in VS Code and select `Python (GIS2 PtAC)` using the kernel selector in the upper-right corner of the notebook.
+The accessibility results are stored in the `data/processed/` directory.
+
+| File | Description |
+|---|---|
+| `graz_network.gpkg` | OpenStreetMap street network |
+| `graz_access_low_2026.gpkg` | Low-capacity accessibility results |
+| `graz_access_high_2026.gpkg` | High-capacity accessibility results |
+
+The GeoPackage files can be imported into QGIS for further analysis and visualisation.
+
+## 7. Data Sources and References
+
+(https://www.sciencedirect.com/science/article/pii/S2590198225001952?via%3Dihub)
+
+Link to GiT repository for the example code from the paper: https://github.com/DLR-VF/PtAC-examples
