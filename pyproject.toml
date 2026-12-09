@@ -5,8 +5,18 @@ description = "Reproduction of network-based public transport accessibility usin
 readme = "README.md"
 requires-python = ">=3.10,<3.11"
 
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paper-reproduction-group5"
+version = "1.0.0"
+description = "Reproduction of the Public Transport Accessibility Calculator (PtAC) methodology for Graz, Austria."
+readme = "README.md"
+requires-python = ">=3.10,<3.11"
+
 dependencies = [
-    "ptac==0.1.2a0",
     "osmnx==1.9.4",
     "geopandas==0.14.4",
     "rasterio==1.3.11",
@@ -18,5 +28,12 @@ dependencies = [
     "scipy==1.13.1",
     "pyproj==3.7.1",
     "notebook",
-    "ipykernel"
+    "ipykernel",
+    "ptac==0.1.2a0",
+    "matplotlib-scalebar",
 ]
+
+[tool.setuptools]
+packages = []
+
+  
