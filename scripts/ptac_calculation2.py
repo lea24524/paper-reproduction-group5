@@ -16,37 +16,55 @@ def _():
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib_scalebar.scalebar import ScaleBar #needed to install it in my ptac environment python -m pip install matplotlib-scalebar
+    import inspect
 
 
-    return Line2D, ScaleBar, accessibility, gpd, pd, plt
+    return Line2D, Path, ScaleBar, accessibility, gpd, inspect, pd, plt
 
 
 @app.cell
-def _():
-    import os
-    os.chdir("/Users/lea/git_projects/paper-reproduction-group5")
-    print(os.getcwd())
-    return
+def _(Path):
+    project_root = Path.cwd().parent
+    data_dir = project_root / "data"
+    output_dir = project_root / "output"
+    return (project_root,)
 
 
 @app.cell
 def _(gpd):
-    ## maybe actually a function isn't needed??
+    ## maybe actually a function isn't needed?? maybe delete this. 
     def calculating_sdg_from_geopackage (access_low_year, access_high_year, population_points_year):
         """ndflgjdfgkl"""
         df_access_low_year = gpd. read_file("population_points")
-    
+
 
         return None 
 
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    We are loading the prepared population points geopackage from 2026 and also the prepared accessibility calculation geopackages, low and high for 2026, as Geopandas.
+    """)
+    return
+
+
 @app.cell
-def _(gpd):
-    df_pop = gpd.read_file("data/processed/graz_population_points_2024.gpkg")
-    df_access_low = gpd.read_file("output/graz_access_low_2024.gpkg")
-    return df_access_low, df_pop
+def _(gpd, project_root):
+    df_pop = gpd.read_file(project_root/"data/processed/graz_population_points_2026.gpkg")
+    df_access_low = gpd.read_file(project_root/"output/graz_access_low_2026.gpkg")
+    df_access_high = gpd.read_file(project_root/"output/graz_access_high_2026.gpkg")
+    return df_access_high, df_access_low, df_pop
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    looking at the geopandas we just created
+    """)
+    return
 
 
 @app.cell
@@ -57,12 +75,33 @@ def _(df_access_low, df_pop):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Now we are creating a copy and filtering the access_low dataframe to only include population points where a low-capacity transportation stop is reachable within 500m
+    The same is done for 1000m and high-capacity transportation stops
+    """)
+    return
+
+
 @app.cell
-def _(df_access_low):
+def _(df_access_high, df_access_low):
     df_accessible_500m = df_access_low[
         df_access_low["within_500m"] == True
     ].copy()
-    return (df_accessible_500m,)
+
+    df_accessible_1000m = df_access_high[
+        df_access_high["within_1000m"] == True
+    ].copy()
+    return df_accessible_1000m, df_accessible_500m
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Calculating the percentage of the population that have access to low-capacity public transport within 500 meters using the ptac library and its calculate_sdg function
+    """)
+    return
 
 
 @app.cell
@@ -73,7 +112,7 @@ def _(accessibility, df_accessible_500m, df_pop):
         population_column="pop"
     )
 
-    print(f"{sdg_low*100}% of the population have access to public transport within 500 meters.")
+    print(f"{sdg_low*100}% of the population have access to low-capacity public transport within 500 meters.")
     return (sdg_low,)
 
 
@@ -84,23 +123,9 @@ def _(df_access_low):
 
 
 @app.cell
-def _(gpd):
-    df_access_high = gpd.read_file("output/graz_access_high_2024.gpkg")
-    return (df_access_high,)
-
-
-@app.cell
 def _(df_access_high):
     df_access_high["within_1000m"].value_counts(dropna=False)
     return
-
-
-@app.cell
-def _(df_access_high):
-    df_accessible_1000m = df_access_high[
-        df_access_high["within_1000m"] == True
-    ].copy()
-    return (df_accessible_1000m,)
 
 
 @app.cell
@@ -110,12 +135,14 @@ def _(accessibility, df_accessible_1000m, df_accessible_500m, df_pop):
         pop_accessible = [df_accessible_500m, df_accessible_1000m],
         population_column= "pop"
     )
-    print(f"{sdg_low_high*100}% of the population have access to low- and high-capacity public transport.")
+    print(f"{sdg_low_high*100}% of the population have access to low- and/or high-capacity public transport within 500 and 1000 meters, respectively.")
     return (sdg_low_high,)
 
 
 @app.cell
 def _(df_access_low, df_pop):
+    # checking the total population and the accessible population 
+
     print("Total population:", df_pop["pop"].sum())
 
     print(
@@ -126,19 +153,10 @@ def _(df_access_low, df_pop):
 
 
 @app.cell
-def _(accessibility):
-    import inspect
+def _(accessibility, inspect):
+    # looking at the documentation of the calculate_sdg function in the accessibility module
+
     print(inspect.getsource(accessibility.calculate_sdg))
-    return
-
-
-@app.cell
-def _(df_access_low):
-    #counting in the access low dataframe: sum of all the population ("pop") that live within 500 m 
-
-    df_access_low.loc[
-        df_access_low["within_500m"] == True, "pop"
-    ].sum()
     return
 
 
@@ -152,23 +170,9 @@ def _(df_access_low):
 
 
 @app.cell
-def _(accessibility, df_access_low, df_pop):
-    ### this one doesn't work bc df_access_low contains True False values - df_accessible_low is the correct one bc 
-    ##  it keeps only the population values where the access within 500m is True 
-
-    sdg_test = accessibility.calculate_sdg(
-        df_pop_total=df_pop,
-        pop_accessible=df_access_low,
-        population_column="pop"
-    )
-
-    print("Raw SDG value:", sdg_test)
-    print("Percentage:", sdg_test * 100)
-    return
-
-
-@app.cell
 def _(df_access_low, df_pop):
+    # checking if the population points of df_access_low are all in df_pop
+
     print("Total population:", df_pop["pop"].sum())
     print("Accessible population:", df_access_low["pop"].sum())
 
@@ -193,6 +197,8 @@ def _(df_access_low):
 
 @app.cell
 def _(df_access_high, df_access_low):
+    # checking if the indexes of df_access_low and df_access_high are the same
+
     print(len(df_access_low), len(df_access_high))
     print(df_access_low["index"].equals(df_access_high["index"]))
     return
@@ -203,13 +209,20 @@ def _(df_access_high, df_access_low):
 # output: sorted distances and cumulative population share 
 
 def calculating_cumulative_shares (access_low, access_high, pop):
-    """ doc string eplaining the function inputs and outputs
-        access_low = dataframe 
+    """ This function calculates the cumulative shares of the population that have access to public transport
+        within a certain distance. It combines the two dataframes (access_low and access_high) 
+        and calculates the nearest distance to a transport stop for each population point. 
+        It then sorts the dataframe by distance and calculates the cumulative population and cumulative percentage of the total population.
+        
+        INPUTS:
+        access_low = dataframe containing 
         access_high = dataframe 
         pop = sum of entire population of the study area
-        
-        cumulative_shares is a dataframe with two columns, the cumulative_percentage
+
+        OUTPUTS:
+        dataframe with two columns, the cumulative_percentage (of the population)
         and the nearest distance to a transport stop (distance_nearest_m) """
+
     # create if statements to check if everything is okay to calculate?
     if not access_low["index"].equals(access_high["index"]):
         raise ValueError("The population point indices do not match!")
@@ -227,34 +240,26 @@ def calculating_cumulative_shares (access_low, access_high, pop):
 
 @app.cell
 def _(df_access_high, df_access_low, df_pop):
-    ### testing the function for 2024
+    ### testing the function 
 
-    cumulative_shares_2024 = calculating_cumulative_shares(df_access_low, df_access_high, df_pop["pop"].sum())
-    return (cumulative_shares_2024,)
-
-
-@app.cell
-def _(df_access_high_2026, df_access_low_2026, df_pop_2026):
-    ### testing the function for 2026
-
-    cumulative_shares_2026 = calculating_cumulative_shares(df_access_low_2026, df_access_high_2026, df_pop_2026["pop"].sum())
-    return (cumulative_shares_2026,)
+    cumulative_shares = calculating_cumulative_shares(df_access_low, df_access_high, df_pop["pop"].sum())
+    return (cumulative_shares,)
 
 
 @app.cell
-def _(cumulative_shares_2026, plt):
+def _(cumulative_shares, plt, project_root):
     ### plotting 2026
 
     plt.plot(
-        cumulative_shares_2026["distance_nearest_m"],
-        cumulative_shares_2026["cumulative_percentage"])
+        cumulative_shares["distance_nearest_m"],
+        cumulative_shares["cumulative_percentage"])
 
     plt.xlabel("Distance to transit (m)")
     plt.ylabel("Cumulative population (%)")
     plt.title("Cumulative population share by distance to public transport 2026")
 
     plt.savefig(
-        "output/cumulative_population_share_2026.png",
+        project_root/"output/cumulative_population_share_2026.png",
         dpi=300,
         bbox_inches="tight"
     )
@@ -264,10 +269,10 @@ def _(cumulative_shares_2026, plt):
 
 
 @app.cell
-def _(cumulative_shares_2024):
+def _(cumulative_shares):
     ### looking at the results 
 
-    cumulative_shares_2024.tail()
+    cumulative_shares.tail()
     return
 
 
@@ -286,91 +291,28 @@ def _(mo):
 
 
 @app.cell
-def _(gpd):
-    ### now doing the same analysis for 2026
-    ### preparing the dataframes
-
-    df_pop_2026 = gpd.read_file("data/processed/graz_population_points_2026.gpkg")
-    df_access_low_2026 = gpd.read_file("output/graz_access_low_2026.gpkg")
-    df_access_high_2026 = gpd.read_file("output/graz_access_high_2026.gpkg")
-    return df_access_high_2026, df_access_low_2026, df_pop_2026
-
-
-@app.cell
-def _(df_access_high_2026, df_access_low_2026):
-    df_accessible_500m_2026 = df_access_low_2026[
-        df_access_low_2026["within_500m"] == True
-    ].copy()
-
-    df_accessible_1000m_2026 = df_access_high_2026[
-        df_access_high_2026["within_1000m"] == True 
-    ].copy()
-    return df_accessible_1000m_2026, df_accessible_500m_2026
-
-
-@app.cell
-def _(accessibility, df_accessible_500m_2026, df_pop_2026):
-    ### calculating the SDG
-    sdg_low_2026 = accessibility.calculate_sdg(
-        df_pop_total= df_pop_2026,
-        pop_accessible= df_accessible_500m_2026,
-        population_column="pop"
-    )
-
-    print(f"{sdg_low_2026*100}% of the population have access to public transport within 500 meters.")
-
-    return (sdg_low_2026,)
-
-
-@app.cell
-def _(
-    accessibility,
-    df_accessible_1000m_2026,
-    df_accessible_500m_2026,
-    df_pop_2026,
-):
-    sdg_low_high_2026 = accessibility.calculate_sdg(
-        df_pop_total = df_pop_2026,
-        pop_accessible = [df_accessible_500m_2026, df_accessible_1000m_2026],
-        population_column= "pop"
-    )
-    print(f"{sdg_low_high_2026*100}% of the population have access to low- and high-capacity public transport.")
-    return (sdg_low_high_2026,)
-
-
-@app.cell
-def _(sdg_low, sdg_low_2026, sdg_low_high, sdg_low_high_2026):
+def _(sdg_low, sdg_low_high):
     print(sdg_low)
-    print(sdg_low_2026)
     print(sdg_low_high)
-    print(sdg_low_high_2026)
     return
 
 
 @app.cell
-def _(df_accessible_1000m_2026, df_accessible_500m_2026, df_pop, df_pop_2026):
+def _(df_accessible_1000m, df_accessible_500m, df_pop):
     print(df_pop["pop"].sum())
-    print(df_accessible_500m_2026["pop"].sum())
-    print(df_accessible_1000m_2026["pop"].sum())
-    print(df_pop_2026["pop"].sum())
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    okay so the population numbers are different, however, the sdg is only slightly different.
-    QUESTION: is there a difference between transport stops 2024 vs 2026?
-    no, we only use the population stops from 2026, therefore we don't need to analyze 2024 (only if we also get the stops from 2024!)
-    """)
+    print(df_accessible_500m["pop"].sum())
+    print(df_accessible_1000m["pop"].sum())
     return
 
 
 @app.cell
-def _(df_accessible_1000m_2026, df_accessible_500m_2026):
-    overlap = df_accessible_500m_2026[
-        df_accessible_500m_2026["index"].isin(
-            df_accessible_1000m_2026["index"]
+def _(df_accessible_1000m, df_accessible_500m):
+    # calculating the overlap of the two dataframes: what is the population that has access to both low- and high-capacity public transport 
+    # within 500 and 1000 meters, respectively?
+
+    overlap = df_accessible_500m[
+        df_accessible_500m["index"].isin(
+            df_accessible_1000m["index"]
         )
     ]
 
@@ -379,139 +321,136 @@ def _(df_accessible_1000m_2026, df_accessible_500m_2026):
 
 
 @app.cell
-def _(df_accessible_1000m_2026, df_accessible_500m_2026, pd):
-    df_accessible_combined_2026 = pd.concat([
-        df_accessible_500m_2026,
-        df_accessible_1000m_2026
+def _(df_accessible_1000m, df_accessible_500m, pd):
+    df_accessible_combined = pd.concat([
+        df_accessible_500m,
+        df_accessible_1000m
     ])
-    return (df_accessible_combined_2026,)
+    return (df_accessible_combined,)
 
 
 @app.cell
-def _(df_accessible_combined_2026):
-    df_accessible_unique_2026 = df_accessible_combined_2026.drop_duplicates(subset="index")
-    return (df_accessible_unique_2026,)
+def _(df_accessible_combined):
+    df_accessible_unique = df_accessible_combined.drop_duplicates(subset="index")
+    return (df_accessible_unique,)
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    df_accessible_unique_2026["pop"].sum()
+def _(df_accessible_unique):
+    df_accessible_unique["pop"].sum()
     return
 
 
 @app.cell
-def _(df_accessible_1000m_2026, df_accessible_500m_2026):
-    print(df_accessible_500m_2026.columns.tolist())
-    print(df_accessible_1000m_2026.columns.tolist())
+def _(df_accessible_1000m, df_accessible_500m):
+    print(df_accessible_500m.columns.tolist())
+    print(df_accessible_1000m.columns.tolist())
     return
 
 
 @app.cell
-def _():
-    ### comparing 2024 vs 2026
-    # 2024: 
-    # 2026: 87.32654571533203%
-    return
-
-
-@app.cell
-def _(df_accessible_unique_2026):
+def _(df_accessible_unique):
     ### visualizing on a map 
     #1. Step: checking the data
 
-    df_accessible_unique_2026.tail(100)
-
+    df_accessible_unique.tail(100)
     return
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    df_accessible_unique_2026.crs
+def _(df_accessible_unique):
+    df_accessible_unique.crs
     return
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    print(df_accessible_unique_2026.columns.tolist())
-    print(df_accessible_unique_2026.shape)
+def _(df_accessible_unique):
+    print(df_accessible_unique.columns.tolist())
+    print(df_accessible_unique.shape)
     return
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    df_accessible_unique_2026["within_500m"].value_counts()
+def _(df_accessible_unique):
+    df_accessible_unique["within_500m"].value_counts()
     return
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    df_accessible_unique_2026["within_1000m"].value_counts()
+def _(df_accessible_unique):
+    df_accessible_unique["within_1000m"].value_counts()
     return
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    print(
-        df_accessible_unique_2026.groupby(
-            ["within_500m", "within_1000m"]
-        ).size()
-    )
+def _(df_accessible_unique):
+    print(df_accessible_unique["within_1000m"].value_counts(dropna=False))
     return
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    print(df_accessible_unique_2026["within_1000m"].value_counts(dropna=False))
+def _(df_access_high):
+    print(df_access_high["within_1000m"].value_counts(dropna=False))
     return
 
 
 @app.cell
-def _(df_access_high_2026):
-    print(df_access_high_2026["within_1000m"].value_counts(dropna=False))
+def _(df_access_high, df_access_low):
+    print(df_access_low["index"].equals(df_access_high["index"]))
     return
 
 
 @app.cell
-def _(df_access_high_2026, df_access_low_2026):
-    print(df_access_low_2026["index"].equals(df_access_high_2026["index"]))
+def _(df_access_low, df_accessible_unique):
+    print(len(df_accessible_unique))
+    print(len(df_access_low))
     return
 
 
 @app.cell
-def _(df_access_low_2026, df_accessible_unique_2026):
-    print(len(df_accessible_unique_2026))
-    print(len(df_access_low_2026))
+def _(df_access_low, df_accessible_unique):
+    print(df_accessible_unique["index"].isin(df_access_low["index"]).all())
     return
 
 
 @app.cell
-def _(df_access_low_2026, df_accessible_unique_2026):
-    print(df_accessible_unique_2026["index"].isin(df_access_low_2026["index"]).all())
+def _(df_access_high, df_access_low):
+    print("Low capacity:", len(df_access_low))
+    print("High capacity:", len(df_access_high))
     return
 
 
 @app.cell
-def _(df_access_high_2026, df_access_low_2026):
-    print("Low capacity:", len(df_access_low_2026))
-    print("High capacity:", len(df_access_high_2026))
+def _(df_accessible_unique):
+    print(df_accessible_unique["pop"].sum())
     return
 
 
 @app.cell
-def _(df_accessible_unique_2026):
-    print(df_accessible_unique_2026["pop"].sum())
+def _(df_pop):
+    print(df_pop["pop"].sum())
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    # Visualizing the Accessibility
+
+    First making sure all the layers we are plotting are in the same coordinate reference system
+    """)
     return
 
 
 @app.cell
-def _(df_pop_2026):
-    print(df_pop_2026["pop"].sum())
-    return
+def _(gpd, project_root):
+    boundary = gpd.read_file(project_root/"data/processed/graz_boundary.gpkg")
+    return (boundary,)
 
 
 @app.cell
-def _(boundary, df_pop_2026):
-    df_pop_2026.crs == boundary.crs
+def _(boundary, df_pop):
+    df_pop.crs == boundary.crs
     return
 
 
@@ -568,7 +507,6 @@ def _(boundary_utm, network_utm, pop_utm, stops_2026_utm):
 
     print("Network:")
     print(network_utm.total_bounds)
-
     return
 
 
@@ -598,7 +536,6 @@ def _(ScaleBar, boundary_utm, plt):
     fig_boundary.savefig("output/boundary_graz_2026.png", dpi=300, bbox_inches="tight")
 
     plt.show()
-
     return
 
 
@@ -1001,7 +938,6 @@ def _(
 @app.cell
 def _():
     ## saving the figure in the output
-
 
     return
 
