@@ -63,6 +63,39 @@ The `pyproject.toml` file provides an additional standardised specification of t
 
 Both dependency management files should be kept consistent when package versions or dependencies are modified.
 
+### Prerequisites
+
+Before creating the Python environment, ensure that the following software is installed:
+
+| Software | Purpose | Download |
+|---|---|---|
+| Miniconda or Anaconda | Python environment and dependency management | [Miniconda](https://docs.anaconda.com/miniconda/) |
+| Visual Studio Code | Development environment for executing the notebooks | [VS Code](https://code.visualstudio.com/) |
+| Python extension for VS Code | Python interpreter and environment integration | [Python Extension](https://marketplace.visualstudio.com/items?itemName=ms-python.python) |
+| Jupyter extension for VS Code | Execution of Jupyter Notebooks | [Jupyter Extension](https://marketplace.visualstudio.com/items?itemName=ms-toolsai.jupyter) |
+| Git | Cloning and updating the GitHub repository | [Git](https://git-scm.com/) |
+
+
+A separate Python installation is not required, as the appropriate Python version is installed automatically when creating the Conda environment.
+
+### Obtain the Project Repository
+
+Before proceeding, download the project repository by either cloning it using Git or selecting **Code → Download ZIP** on GitHub.
+
+If the repository is downloaded as a ZIP file, extract it to a local directory.
+
+Ensure that the following components are available:
+
+- `environment.yml`
+- `pyproject.toml`
+- `README.md`
+- `scripts/` – containing the Jupyter Notebooks
+- `data/` – containing the required input datasets
+
+The original directory structure must be maintained because the notebooks use relative file paths to access input data and save the generated results.
+
+Once the required software and project files are available, proceed with the Python environment creation described in Section 2.
+
 ## 2. Create the Python Environment
 
 Open the Miniconda Prompt and navigate to the project root directory:
