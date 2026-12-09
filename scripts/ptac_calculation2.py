@@ -35,7 +35,7 @@ def _(gpd):
     def calculating_sdg_from_geopackage (access_low_year, access_high_year, population_points_year):
         """ndflgjdfgkl"""
         df_access_low_year = gpd. read_file("population_points")
-    
+
 
         return None 
 
@@ -85,7 +85,7 @@ def _(df_access_low):
 
 @app.cell
 def _(gpd):
-    df_access_high = gpd.read_file("output/graz_access_high_2024.gpkg")
+    df_access_high = gpd.read_file("output/graz_access_high_2026.gpkg")
     return (df_access_high,)
 
 
@@ -318,7 +318,6 @@ def _(accessibility, df_accessible_500m_2026, df_pop_2026):
     )
 
     print(f"{sdg_low_2026*100}% of the population have access to public transport within 500 meters.")
-
     return (sdg_low_2026,)
 
 
@@ -420,7 +419,6 @@ def _(df_accessible_unique_2026):
     #1. Step: checking the data
 
     df_accessible_unique_2026.tail(100)
-
     return
 
 
@@ -568,7 +566,6 @@ def _(boundary_utm, network_utm, pop_utm, stops_2026_utm):
 
     print("Network:")
     print(network_utm.total_bounds)
-
     return
 
 
@@ -598,7 +595,6 @@ def _(ScaleBar, boundary_utm, plt):
     fig_boundary.savefig("output/boundary_graz_2026.png", dpi=300, bbox_inches="tight")
 
     plt.show()
-
     return
 
 
@@ -1001,7 +997,6 @@ def _(
 @app.cell
 def _():
     ## saving the figure in the output
-
 
     return
 
