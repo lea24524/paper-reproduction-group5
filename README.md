@@ -23,7 +23,7 @@ The following hardware specifications are recommended:
 
 ###  Software Environment
 
-The workflow was developed and tested on Windows using Python 3.10 and a Conda environment.
+The workflow was developed and tested on Windows and MacOS using Python 3.10/3.11 and a Conda environment.
 
 The main Python packages are:
 
@@ -135,8 +135,20 @@ The accessibility results are stored in the `data/processed/` directory.
 
 The GeoPackage files can be imported into QGIS for further analysis and visualisation.
 
+All other Output Files such as the created graphs and maps are stored in the 'output' folder:
+| File | Description |
+|---|---|
+| `boundary_graz_2026.png`| Map of the Graz City boundary |
+|  `boundary_network_graz_2026.png`| Map of the Routable Street Network within the City boundary |
+| `boundary_network_pop_graz_2026.png`| Map of the Routable Street Network and Population points within the City boundary |
+| `boundary_network_stops_2026.png`| Map of the transport stops within the City boundary  |
+|  `cumulative_population_share_2026.png`| Graph of the Cumulative Population share and distance to transit |
+| `distance_to_transit_graz_2026.png`|Spatial distribution of population points and computed distances to the nearest public transport  |
+| `population_distribution_graz_2026.png`| High-capacity accessibility results |
+
+
 ## 7. Data Sources and References
 
-(https://www.sciencedirect.com/science/article/pii/S2590198225001952?via%3Dihub)
+Nieland, S., Goletz, M., Krajzewicz, D. & Palacios Lopez, D. (2025) Introducing PtAC – an open source tool to assess SDG 11.2 using open data. Transportation Research Interdisciplinary Perspectives (32). Elsevier. doi: 10.1016/j.trip.2025.101516. ISSN 2590-1982.
 
 Link to GiT repository for the example code from the paper: https://github.com/DLR-VF/PtAC-examples
