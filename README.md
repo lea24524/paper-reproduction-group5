@@ -158,7 +158,7 @@ The accessibility results are stored in the `data/processed/` directory.
 
 The GeoPackage files can be imported into QGIS for further analysis and visualisation.
 
-All other Output Files such as the created graphs and maps are stored in the 'output' folder:
+All other Output Files such as the created graphs and maps are stored in the `output` folder:
 | File | Description |
 |---|---|
 | `boundary_graz_2026.png`| Map of the Graz City boundary |
