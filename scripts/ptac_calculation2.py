@@ -4,6 +4,21 @@ __generated_with = "0.25.2"
 app = marimo.App()
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Calculate the PtAC Values and visualize the results in Graphs and Maps
+
+    This notebook calculates the values for SDG 11.2. in Graz. It also reproduces the figures from the original paper for Graz.
+
+    Make sure to run the Graz_accessibility.ipynb notebook before, as this one uses the results generated there:
+
+    `graz_acces_high_2026.gpkg`
+    `graz_access_low_2026.gpkg`
+    """)
+    return
+
+
 @app.cell
 def _():
     from pathlib import Path
@@ -30,20 +45,6 @@ def _(Path):
     return (project_root,)
 
 
-@app.cell
-def _(gpd):
-    ## maybe actually a function isn't needed?? maybe delete this. 
-    def calculating_sdg_from_geopackage (access_low_year, access_high_year, population_points_year):
-        """ndflgjdfgkl"""
-        df_access_low_year = gpd. read_file("population_points")
-
-
-
-        return None 
-
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -55,8 +56,8 @@ def _(mo):
 @app.cell
 def _(gpd, project_root):
     df_pop = gpd.read_file(project_root/"data/processed/graz_population_points_2026.gpkg")
-    df_access_low = gpd.read_file(project_root/"output/graz_access_low_2026.gpkg")
-    df_access_high = gpd.read_file(project_root/"output/graz_access_high_2026.gpkg")
+    df_access_low = gpd.read_file(project_root/"data/processed/graz_access_low_2026.gpkg")
+    df_access_high = gpd.read_file(project_root/"data/processed/graz_access_high_2026.gpkg")
     return df_access_high, df_access_low, df_pop
 
 
@@ -69,32 +70,15 @@ def _(mo):
 
 
 @app.cell
-def _(df_access_low, df_pop):
-    df_pop.columns.tolist()
-    df_access_low.columns.tolist()
+def _(df_access_low):
     df_access_low.head(20)
     return
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    Now we are creating a copy and filtering the access_low dataframe to only include population points where a low-capacity transportation stop is reachable within 500m
-    The same is done for 1000m and high-capacity transportation stops
-    """)
-    return
-
-
 @app.cell
-def _(df_access_high, df_access_low):
-    df_accessible_500m = df_access_low[
-        df_access_low["within_500m"] == True
-    ].copy()
-
-    df_accessible_1000m = df_access_high[
-        df_access_high["within_1000m"] == True
-    ].copy()
-    return df_accessible_1000m, df_accessible_500m
+def _(df_access_low):
+    df_access_low.describe()
+    return
 
 
 @app.cell(hide_code=True)
@@ -106,10 +90,10 @@ def _(mo):
 
 
 @app.cell
-def _(accessibility, df_accessible_500m, df_pop):
+def _(accessibility, df_access_low, df_pop):
     sdg_low = accessibility.calculate_sdg(
         df_pop_total= df_pop,
-        pop_accessible= df_accessible_500m,
+        pop_accessible= df_access_low,
         population_column="pop"
     )
 
@@ -118,22 +102,10 @@ def _(accessibility, df_accessible_500m, df_pop):
 
 
 @app.cell
-def _(df_access_low):
-    df_access_low["within_500m"].value_counts(dropna=False)
-    return
-
-
-@app.cell
-def _(df_access_high):
-    df_access_high["within_1000m"].value_counts(dropna=False)
-    return
-
-
-@app.cell
-def _(accessibility, df_accessible_1000m, df_accessible_500m, df_pop):
+def _(accessibility, df_access_high, df_access_low, df_pop):
     sdg_low_high = accessibility.calculate_sdg(
         df_pop_total = df_pop,
-        pop_accessible = [df_accessible_500m, df_accessible_1000m],
+        pop_accessible = [df_access_low, df_access_high],
         population_column= "pop"
     )
     print(f"{sdg_low_high*100}% of the population have access to low- and/or high-capacity public transport within 500 and 1000 meters, respectively.")
@@ -148,7 +120,7 @@ def _(df_access_low, df_pop):
 
     print(
         "Accessible population:",
-        df_access_low.loc[df_access_low["within_500m"], "pop"].sum()
+        df_access_low["pop"].sum()
     )
     return
 
@@ -187,12 +159,6 @@ def _(mo):
     mo.md(r"""
     We have calculated the SDG. Now we have to visualize the data and reproduce the figures from the paper.
     """)
-    return
-
-
-@app.cell
-def _(df_access_low):
-    df_access_low["distance_low_m"].describe()
     return
 
 
@@ -277,20 +243,6 @@ def _(cumulative_shares):
     return
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    To Dos:
-    Funktionen schreiben
-    das gleiche für 2026
-
-
-    Karte
-    mehrere Kurven
-    """)
-    return
-
-
 @app.cell
 def _(sdg_low, sdg_low_high):
     print(sdg_low)
@@ -339,13 +291,6 @@ def _(df_accessible_combined):
 @app.cell
 def _(df_accessible_unique):
     df_accessible_unique["pop"].sum()
-    return
-
-
-@app.cell
-def _(df_accessible_1000m, df_accessible_500m):
-    print(df_accessible_500m.columns.tolist())
-    print(df_accessible_1000m.columns.tolist())
     return
 
 
@@ -438,58 +383,23 @@ def _(mo):
     mo.md(r"""
     # Visualizing the Accessibility
 
-    First making sure all the layers we are plotting are in the same coordinate reference system
+    First we are loading all the layers we need as geopandas and making sure all the layers we are plotting are in the same coordinate reference system
     """)
     return
 
 
 @app.cell
 def _(gpd, project_root):
-    boundary = gpd.read_file(project_root/"data/processed/graz_boundary.gpkg")
-    return (boundary,)
+    boundary = gpd.read_file(project_root/"data/raw/Verwaltungsgrenzen_Graz_Stadtgrenze/Verwaltungsgrenzen_Graz_Stadtgrenze.shp")
+    stops_2026 = gpd.read_file(project_root/"data/processed/haltestellen_graz_kategorien.gpkg")
+    network = gpd.read_file(project_root/"data/processed/graz_network.gpkg")
+    return boundary, network, stops_2026
 
 
 @app.cell
-def _(boundary, df_pop):
-    df_pop.crs == boundary.crs
-    return
-
-
-@app.cell
-def _(boundary):
-    boundary.crs 
-    return
-
-
-@app.cell
-def _(stops):
-    stops.crs
-    return
-
-
-@app.cell
-def _(gpd):
-    stops_2026 = gpd.read_file("data/processed/haltestellen_graz_kategorien.gpkg")
-    return (stops_2026,)
-
-
-@app.cell
-def _(gpd):
-    network = gpd.read_file("data/processed/graz_network.gpkg")
-    return (network,)
-
-
-@app.cell
-def _(network):
-    network.crs
-    return
-
-
-@app.cell
-def _(boundary, df_pop_2026, network, stops_2026):
-    ### making sure they are all in the same crs
+def _(boundary, df_pop, network, stops_2026):
     boundary_utm = boundary.to_crs("EPSG:32632")
-    pop_utm = df_pop_2026.to_crs("EPSG:32632")
+    pop_utm = df_pop.to_crs("EPSG:32632")
     stops_2026_utm = stops_2026.to_crs("EPSG:32632")
     network_utm = network.to_crs("EPSG:32632")
     return boundary_utm, network_utm, pop_utm, stops_2026_utm
@@ -511,8 +421,16 @@ def _(boundary_utm, network_utm, pop_utm, stops_2026_utm):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    In the following, we are creating all the different figures from the Paper and saving them in the output folder.
+    """)
+    return
+
+
 @app.cell
-def _(ScaleBar, boundary_utm, plt):
+def _(ScaleBar, boundary_utm, plt, project_root):
     ## plotting just the city boundary 
 
     fig_boundary, ax_boundary = plt.subplots(figsize=(8,8))
@@ -534,16 +452,15 @@ def _(ScaleBar, boundary_utm, plt):
 
     ax_boundary.add_artist(scalebar_boundary)
 
-    fig_boundary.savefig("output/boundary_graz_2026.png", dpi=300, bbox_inches="tight")
+    fig_boundary.savefig(project_root/"output/boundary_graz_2026.png", dpi=300, bbox_inches="tight")
 
     plt.show()
     return
 
 
 @app.cell
-def _(ScaleBar, boundary_utm, network_utm, plt):
+def _(ScaleBar, boundary_utm, network_utm, plt, project_root):
     ## plotting city boundary + routable street network 
-    ## maybe still remove the routable street network outside the boundary?
 
     fig_network, ax_network = plt.subplots(figsize=(8,8))
 
@@ -573,14 +490,22 @@ def _(ScaleBar, boundary_utm, network_utm, plt):
 
     ax_network.add_artist(scalebar_network)
 
-    fig_network.savefig("output/boundary_network_graz_2026.png", dpi=300, bbox_inches="tight")
+    fig_network.savefig(project_root/"output/boundary_network_graz_2026.png", dpi=300, bbox_inches="tight")
 
     plt.show()
     return
 
 
 @app.cell
-def _(ScaleBar, boundary_utm, network_utm, plt, stops_high, stops_low):
+def _(
+    ScaleBar,
+    boundary_utm,
+    network_utm,
+    plt,
+    project_root,
+    stops_high,
+    stops_low,
+):
     # plotting the city boundary + network + stops 
 
     fig_stops, ax_stops = plt.subplots(figsize=(8,8))
@@ -626,14 +551,14 @@ def _(ScaleBar, boundary_utm, network_utm, plt, stops_high, stops_low):
 
     ax_stops.add_artist(scalebar_stops)
 
-    fig_stops.savefig("output/boundary_network_stops_2026.png", dpi=300, bbox_inches="tight")
+    fig_stops.savefig(project_root/"output/boundary_network_stops_2026.png", dpi=300, bbox_inches="tight")
 
     plt.show()
     return
 
 
 @app.cell
-def _(ScaleBar, boundary_utm, network_utm, plt, pop_utm):
+def _(ScaleBar, boundary_utm, network_utm, plt, pop_utm, project_root):
     # plotting the boundary + network + population 
 
 
@@ -675,7 +600,7 @@ def _(ScaleBar, boundary_utm, network_utm, plt, pop_utm):
 
     ax_pop.add_artist(scalebar_pop)
 
-    fig_pop.savefig("output/boundary_network_pop_graz_2026.png", dpi=300, bbox_inches="tight")
+    fig_pop.savefig(project_root/"output/boundary_network_pop_graz_2026.png", dpi=300, bbox_inches="tight")
 
     plt.show()
     return
@@ -690,6 +615,7 @@ def _(
     network_utm,
     plt,
     pop_utm,
+    project_root,
     stops_high,
     stops_low,
 ):
@@ -758,37 +684,9 @@ def _(
 
     ax_test.add_artist(scalebar)
 
-    fig_dist.savefig("output/population_distribution_graz_2026.png", dpi=300, bbox_inches="tight")
+    fig_dist.savefig(project_root/"output/population_distribution_graz_2026.png", dpi=300, bbox_inches="tight")
 
     plt.show()
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    there are some high capacity stops that don't make sense? Close to the Schlossberg? What are those?
-    """)
-    return
-
-
-@app.cell
-def _(stops_2026_utm):
-    ### checking to see the stops dataframe to see how we can display low- and high-capacity stops with different colours. 
-
-    print(stops_2026_utm.columns.tolist())
-    return
-
-
-@app.cell
-def _(stops_2026_utm):
-    print(stops_2026_utm.head())
-    return
-
-
-@app.cell
-def _(stops_2026_utm):
-    print(stops_2026_utm["kapazitaet"].value_counts(dropna=False))
     return
 
 
@@ -867,6 +765,7 @@ def _(
     df_distance_2026,
     network_utm,
     plt,
+    project_root,
     stops_2026_utm,
 ):
     fig_dist, ax_dist = plt.subplots(figsize=(8, 8))
@@ -931,32 +830,9 @@ def _(
     ax_dist.legend(handles=stop_legend, loc="upper right")
     ax_dist.add_artist(distance_legend)
 
-    fig_dist.savefig("output/distance_to_transit_graz_2026.png", dpi=300, bbox_inches="tight")
+    fig_dist.savefig(project_root/"output/distance_to_transit_graz_2026.png", dpi=300, bbox_inches="tight")
     plt.show()
     return (fig_dist,)
-
-
-@app.cell
-def _():
-    ## saving the figure in the output
-
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    What is going on in the top left corner?
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    next step try not a continuous colour scale but thresholds? or logarithmic scale?
-    """)
-    return
 
 
 if __name__ == "__main__":
