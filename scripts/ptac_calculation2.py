@@ -206,175 +206,68 @@ def calculating_cumulative_shares (access_low, access_high, pop):
 
 
 @app.cell
-def _(df_access_high, df_access_low, df_pop):
-    ### testing the function 
-
-    cumulative_shares = calculating_cumulative_shares(df_access_low, df_access_high, df_pop["pop"].sum())
-    return (cumulative_shares,)
+def _(df_pop):
+    df_pop.describe()
+    return
 
 
 @app.cell
-def _(cumulative_shares, plt, project_root):
+def _(df_pop):
+    df_pop.head()
+    return
+
+
+@app.cell
+def _(df_access_high, df_access_low, df_pop, stops_2026):
+    print(df_pop.columns.tolist())
+    print(stops_2026.columns.tolist())
+    print(df_access_low.columns.tolist())
+    print(df_access_high.columns.tolist())
+    return
+
+
+@app.cell
+def _(accessibility):
+    help(accessibility.distance_to_closest)
+    return
+
+
+@app.cell
+def _():
+    ### testing the function 
+
+    # cumulative_shares = calculating_cumulative_shares(df_access_low, df_access_high, df_pop["pop"].sum())
+    return
+
+
+app._unparsable_cell(
+    r"""
     ### plotting 2026
 
-    plt.plot(
+    #plt.plot(
         cumulative_shares["distance_nearest_m"],
         cumulative_shares["cumulative_percentage"])
 
-    plt.xlabel("Distance to transit (m)")
-    plt.ylabel("Cumulative population (%)")
-    plt.title("Cumulative population share by distance to public transport 2026")
+    #plt.xlabel("Distance to transit (m)")
+    #plt.ylabel("Cumulative population (%)")
+    #plt.title("Cumulative population share by distance to public transport 2026")
 
-    plt.savefig(
+    #plt.savefig(
         project_root/"output/cumulative_population_share_2026.png",
         dpi=300,
         bbox_inches="tight"
     )
 
-    plt.show()
-    return
-
-
-@app.cell
-def _(cumulative_shares):
-    ### looking at the results 
-
-    cumulative_shares.tail()
-    return
+    #plt.show()
+    """,
+    name="_"
+)
 
 
 @app.cell
 def _(sdg_low, sdg_low_high):
     print(sdg_low)
     print(sdg_low_high)
-    return
-
-
-@app.cell
-def _(df_accessible_1000m, df_accessible_500m, df_pop):
-    print(df_pop["pop"].sum())
-    print(df_accessible_500m["pop"].sum())
-    print(df_accessible_1000m["pop"].sum())
-    return
-
-
-@app.cell
-def _(df_accessible_1000m, df_accessible_500m):
-    # calculating the overlap of the two dataframes: what is the population that has access to both low- and high-capacity public transport 
-    # within 500 and 1000 meters, respectively?
-
-    overlap = df_accessible_500m[
-        df_accessible_500m["index"].isin(
-            df_accessible_1000m["index"]
-        )
-    ]
-
-    print(overlap["pop"].sum())
-    return
-
-
-@app.cell
-def _(df_accessible_1000m, df_accessible_500m, pd):
-    df_accessible_combined = pd.concat([
-        df_accessible_500m,
-        df_accessible_1000m
-    ])
-    return (df_accessible_combined,)
-
-
-@app.cell
-def _(df_accessible_combined):
-    df_accessible_unique = df_accessible_combined.drop_duplicates(subset="index")
-    return (df_accessible_unique,)
-
-
-@app.cell
-def _(df_accessible_unique):
-    df_accessible_unique["pop"].sum()
-    return
-
-
-@app.cell
-def _(df_accessible_unique):
-    ### visualizing on a map 
-    #1. Step: checking the data
-
-    df_accessible_unique.tail(100)
-    return
-
-
-@app.cell
-def _(df_accessible_unique):
-    df_accessible_unique.crs
-    return
-
-
-@app.cell
-def _(df_accessible_unique):
-    print(df_accessible_unique.columns.tolist())
-    print(df_accessible_unique.shape)
-    return
-
-
-@app.cell
-def _(df_accessible_unique):
-    df_accessible_unique["within_500m"].value_counts()
-    return
-
-
-@app.cell
-def _(df_accessible_unique):
-    df_accessible_unique["within_1000m"].value_counts()
-    return
-
-
-@app.cell
-def _(df_accessible_unique):
-    print(df_accessible_unique["within_1000m"].value_counts(dropna=False))
-    return
-
-
-@app.cell
-def _(df_access_high):
-    print(df_access_high["within_1000m"].value_counts(dropna=False))
-    return
-
-
-@app.cell
-def _(df_access_high, df_access_low):
-    print(df_access_low["index"].equals(df_access_high["index"]))
-    return
-
-
-@app.cell
-def _(df_access_low, df_accessible_unique):
-    print(len(df_accessible_unique))
-    print(len(df_access_low))
-    return
-
-
-@app.cell
-def _(df_access_low, df_accessible_unique):
-    print(df_accessible_unique["index"].isin(df_access_low["index"]).all())
-    return
-
-
-@app.cell
-def _(df_access_high, df_access_low):
-    print("Low capacity:", len(df_access_low))
-    print("High capacity:", len(df_access_high))
-    return
-
-
-@app.cell
-def _(df_accessible_unique):
-    print(df_accessible_unique["pop"].sum())
-    return
-
-
-@app.cell
-def _(df_pop):
-    print(df_pop["pop"].sum())
     return
 
 
