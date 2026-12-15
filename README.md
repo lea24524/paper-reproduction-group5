@@ -145,18 +145,8 @@ Once `Graz_accessibility.ipynb` has been successfully executed, proceed with the
 
 **Important:** The notebooks must be executed in the specified order to ensure that the required outputs from the Graz accessibility analysis are available for the subsequent PtAC calculations.
 
-## 5. Accessibility Methodology
 
-Public transport accessibility is calculated using network-based walking distances.
-
-| Transport category | Maximum walking distance |
-|---|---:|
-| Low-capacity public transport | 500 m |
-| High-capacity public transport | 1,000 m |
-
-The proportion of the population with access to public transport is calculated using PtAC.
-
-## 6. Output Files
+## 5. Output Files
 
 The accessibility results are stored in the `data/processed/` directory.
 
@@ -180,7 +170,7 @@ All other Output Files such as the created graphs and maps are stored in the `ou
 | `population_distribution_graz_2026.png`| High-capacity accessibility results |
 
 
-## 7. Data Sources and References
+## 6. Data Sources and References
 
 Nieland, S., Goletz, M., Krajzewicz, D. & Palacios Lopez, D. (2025) Introducing PtAC – an open source tool to assess SDG 11.2 using open data. Transportation Research Interdisciplinary Perspectives (32). Elsevier. doi: 10.1016/j.trip.2025.101516. ISSN 2590-1982.
 
