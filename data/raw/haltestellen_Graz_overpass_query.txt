@@ -1,0 +1,22 @@
+"timestamp": "2026-11-18T09:05:58Z"
+
+Request:
+
+[out:json][timeout:180];
+// Stadtgebiet Graz
+{{geocodeArea:Graz, Austria}}->.searchArea;
+// Alle ÖPNV-Haltestellen
+(
+  node["public_transport"="platform"](area.searchArea);
+  way["public_transport"="platform"](area.searchArea);
+  relation["public_transport"="platform"](area.searchArea);
+  node["highway"="bus_stop"](area.searchArea);
+  node["railway"="tram_stop"](area.searchArea);
+  node["public_transport"="stop_position"](area.searchArea);
+  way["public_transport"="stop_position"](area.searchArea);
+node["railway"~"^(station|halt)$"](area.searchArea);
+);
+out center tags;
+
+
+(=2839 POIs)
