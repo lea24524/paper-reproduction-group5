@@ -23,7 +23,7 @@ The following hardware specifications are recommended:
 
 ###  Software Environment
 
-The workflow was developed and tested on Windows and MacOS using Python 3.10/3.11 and a Conda environment.
+The workflow was developed and tested on Windows and MacOS using Python 3.10 and a Conda environment.
 
 The main Python packages are:
 
