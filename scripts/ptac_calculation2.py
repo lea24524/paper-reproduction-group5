@@ -9,12 +9,14 @@ def _(mo):
     mo.md(r"""
     ## Calculate the PtAC Values and visualize the results in Graphs and Maps
 
-    This notebook calculates the values for SDG 11.2. in Graz. It also reproduces the figures from the original paper for Graz.
+    This notebook calculates the values for SDG 11.2. Indicator for Graz. It also reproduces the figures from the original paper for Graz.
 
     Make sure to run the Graz_accessibility.ipynb notebook before, as this one uses the results generated there:
 
     `graz_acces_high_2026.gpkg`
     `graz_access_low_2026.gpkg`
+    `graz_population_points_2026.gpkg`
+    `graz_network.gpkg`
     """)
     return
 
@@ -39,10 +41,10 @@ def _():
 
 @app.cell
 def _(Path):
-    project_root = Path.cwd().parent
-    data_dir = project_root / "data"
-    output_dir = project_root / "output"
-    return (project_root,)
+    ROOT = Path.cwd().parent
+    DATA = ROOT / "data"
+    OUTPUT = ROOT / "output"
+    return (DATA,)
 
 
 @app.cell(hide_code=True)
@@ -54,10 +56,10 @@ def _(mo):
 
 
 @app.cell
-def _(gpd, project_root):
-    df_pop = gpd.read_file(project_root/"data/processed/graz_population_points_2026.gpkg")
-    df_access_low = gpd.read_file(project_root/"data/processed/graz_access_low_2026.gpkg")
-    df_access_high = gpd.read_file(project_root/"data/processed/graz_access_high_2026.gpkg")
+def _(DATA, gpd):
+    df_pop = gpd.read_file(DATA/"processed/graz_population_points_2026.gpkg")
+    df_access_low = gpd.read_file(DATA/"processed/graz_access_low_2026.gpkg")
+    df_access_high = gpd.read_file(DATA/"processed/graz_access_high_2026.gpkg")
     return df_access_high, df_access_low, df_pop
 
 
@@ -71,7 +73,7 @@ def _(mo):
 
 @app.cell
 def _(df_access_low):
-    df_access_low.head(20)
+    df_access_low.tail(20)
     return
 
 
@@ -84,13 +86,15 @@ def _(df_access_low):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Calculating the percentage of the population that have access to low-capacity public transport within 500 meters using the ptac library and its calculate_sdg function
+    ### Calculating the SDG 11.2.1 Indicator:
+    percentage of the population that have convenient access to public transport, using the PtAC library and its calculate_sdg function
     """)
     return
 
 
 @app.cell
 def _(accessibility, df_access_low, df_pop):
+    # Calculate SDG indicator for low-capacity public transport access (within 500 meters, bus or tram)
     sdg_low = accessibility.calculate_sdg(
         df_pop_total= df_pop,
         pop_accessible= df_access_low,
@@ -239,28 +243,26 @@ def _():
     return
 
 
-app._unparsable_cell(
-    r"""
+@app.cell
+def _():
     ### plotting 2026
 
     #plt.plot(
-        cumulative_shares["distance_nearest_m"],
-        cumulative_shares["cumulative_percentage"])
+       # cumulative_shares["distance_nearest_m"],
+       # cumulative_shares["cumulative_percentage"])
 
     #plt.xlabel("Distance to transit (m)")
     #plt.ylabel("Cumulative population (%)")
     #plt.title("Cumulative population share by distance to public transport 2026")
 
     #plt.savefig(
-        project_root/"output/cumulative_population_share_2026.png",
-        dpi=300,
-        bbox_inches="tight"
-    )
+      #  project_root/"output/cumulative_population_share_2026.png",
+      #  dpi=300,
+       # bbox_inches="tight"
+    #)
 
     #plt.show()
-    """,
-    name="_"
-)
+    return
 
 
 @app.cell
@@ -281,11 +283,10 @@ def _(mo):
 
 
 @app.cell
-def _(gpd, project_root):
-    boundary = gpd.read_file(project_root/"data/processed/graz_boundary_utm33.gpkg")
-    stops_2026 = gpd.read_file(project_root/"data/processed/haltestellen_graz_kategorien.gpkg", 
-    layer = "haltestellen")
-    network = gpd.read_file(project_root/"data/processed/graz_network.gpkg")
+def _(DATA, gpd):
+    boundary = gpd.read_file(DATA/"processed/graz_boundary_utm33.gpkg")
+    stops_2026 = gpd.read_file(DATA/"processed/haltestellen_graz_kategorien.gpkg", layer = "haltestellen_graz_kategorien")
+    network = gpd.read_file(DATA/"processed/graz_network.gpkg")
     return boundary, network, stops_2026
 
 
