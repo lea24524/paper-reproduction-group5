@@ -218,9 +218,8 @@ def _(df_pop):
 
 
 @app.cell
-def _(df_access_high, df_access_low, df_pop, stops_2026):
+def _(df_access_high, df_access_low, df_pop):
     print(df_pop.columns.tolist())
-    print(stops_2026.columns.tolist())
     print(df_access_low.columns.tolist())
     print(df_access_high.columns.tolist())
     return
@@ -283,10 +282,23 @@ def _(mo):
 
 @app.cell
 def _(gpd, project_root):
-    boundary = gpd.read_file(project_root/"data/raw/Verwaltungsgrenzen_Graz_Stadtgrenze/Verwaltungsgrenzen_Graz_Stadtgrenze.shp")
-    stops_2026 = gpd.read_file(project_root/"data/processed/haltestellen_graz_kategorien.gpkg")
+    boundary = gpd.read_file(project_root/"data/processed/graz_boundary_utm33.gpkg")
+    stops_2026 = gpd.read_file(project_root/"data/processed/haltestellen_graz_kategorien.gpkg", 
+    layer = "haltestellen")
     network = gpd.read_file(project_root/"data/processed/graz_network.gpkg")
     return boundary, network, stops_2026
+
+
+@app.cell
+def _(stops_2026):
+    print(stops_2026.columns.tolist())
+    return
+
+
+@app.cell
+def _(stops_2026):
+    stops_2026["kapazitaet"]
+    return
 
 
 @app.cell
