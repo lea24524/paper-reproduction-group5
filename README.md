@@ -1,4 +1,4 @@
-# Public Transport Accessibility in Graz
+- # Public Transport Accessibility in Graz
 
 ## Project Abstract
 
@@ -145,6 +145,11 @@ Once `Graz_accessibility.ipynb` has been successfully executed, proceed with the
 
 **Important:** The notebooks must be executed in the specified order to ensure that the required outputs from the Graz accessibility analysis are available for the subsequent PtAC calculations.
 
+To follow the building of the data, use the notebooks
+"boundaries_graz.ipynb" for the City Border and 
+"stops_osm.ipynb" for the Public Transport Stops.
+
+The population data was originally processed locally within the notebook "population_Graz.ipynb". Due to completeness it was embedded in the repository, but the code does not work at the moment.
 
 ## 5. Output Files
 
